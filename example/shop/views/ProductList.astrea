@@ -1,0 +1,43 @@
+---
+from urllib.parse import urlencode
+from app.models import Cart, Product
+from views import BuyButton
+
+products: list[Product]
+cart: Cart
+category: str = ""
+max_price: int | None = None
+page: int = 1
+has_more: bool = False
+---
+
+for p in products:
+  yield <article class="card">
+    <a class="card-img" href=#(f"/products/{p.slug}")>
+      <span class="card-brand">#(p.brand)</span>
+    </a>
+    <h2><a href=#(f"/products/{p.slug}")>#(p.name)</a></h2>
+    <p class="price">#(f"{p.price:,.0f}") ₽</p>
+    <BuyButton product=#(p) #(cart) />
+  </article>
+
+# Пустая следующая страница скролла — это не «ничего не найдено»
+if not products and page == 1:
+  yield <p class="empty-state">По вашему запросу ничего не найдено.</p>
+
+# Маячок заменяет сам себя следующей порцией ProductList
+if has_more:
+  params = {"page": page + 1}
+  if category:
+    params["category"] = category
+  if max_price is not None:
+    params["max_price"] = max_price
+  next_url = f"/products?{urlencode(params)}"
+
+  yield <div class="scroll-trigger"
+             hx-get=#(next_url)
+             hx-trigger="revealed"
+             hx-target="this"
+             hx-swap="outerHTML">
+    <a href=#(next_url)>Показать ещё</a>
+  </div>

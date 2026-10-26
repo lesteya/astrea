@@ -1,0 +1,29 @@
+---
+from astrea import Slot
+from app.models import Cart
+from views import CartBadge
+
+title: str
+cart: Cart
+children: Slot
+---
+
+return <>
+  <!DOCTYPE html>
+  <html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>#(title) — SneakerShop</title>
+    <link rel="stylesheet" href="/static/app.css">
+    <script src="/static/htmx.min.js" defer></script>
+  </head>
+  <body hx-headers=#({"X-CSRF-Token": ctx.csrf_token})>
+    <header class="site-header">
+      <a href="/products" class="logo">SneakerShop</a>
+      <CartBadge #(cart) />
+    </header>
+    <main class="container">#(children)</main>
+  </body>
+  </html>
+</>

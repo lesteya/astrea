@@ -1,0 +1,11 @@
+---
+from app.models import Cart
+from views import CartContent, Layout
+
+cart: Cart
+---
+
+return <Layout title="Корзина" #(cart)>
+  <h1>Корзина</h1>
+  <CartContent #(cart) />
+</Layout>

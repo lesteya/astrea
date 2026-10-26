@@ -1,0 +1,25 @@
+---
+from app.models import Cart, Product
+
+product: Product
+cart: Cart
+---
+
+in_cart = product.id in cart.product_ids
+qty = cart.qty_of(product.id)
+
+return <button id=#(f"buy-btn-{product.id}")
+               class="btn"
+               class:in-cart=#(in_cart)
+               hx-post=#(f"/cart/add/{product.id}")
+               hx-target="this"
+               hx-swap="outerHTML"
+               disabled=#(not product.in_stock)>
+  #!python:
+    if not product.in_stock:
+      return "Нет в наличии"
+    elif in_cart:
+      return f"✓ В корзине ({qty})"
+    else:
+      return "В корзину"
+</button>
