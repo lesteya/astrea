@@ -106,6 +106,8 @@ def _gen_products() -> list[Product]:
 
 PRODUCTS = _gen_products()
 PRODUCTS_BY_ID = {p.id: p for p in PRODUCTS}
+PRODUCTS_BY_SLUG = {p.slug: p for p in PRODUCTS}
+CATEGORIES_BY_SLUG = {c.slug: c for c in CATEGORIES}
 
 PER_PAGE = 12
 
@@ -128,6 +130,18 @@ def find_products(
 
 def get_product(product_id: int) -> Product | None:
     return PRODUCTS_BY_ID.get(product_id)
+
+
+def get_product_by_slug(slug: str) -> Product | None:
+    return PRODUCTS_BY_SLUG.get(slug)
+
+
+def get_category(slug: str) -> Category | None:
+    return CATEGORIES_BY_SLUG.get(slug)
+
+
+def related_products(product: Product, limit: int = 4) -> list[Product]:
+    return [p for p in PRODUCTS if p.category == product.category and p.id != product.id][:limit]
 
 
 # --- carts, keyed by session cookie ---

@@ -1,0 +1,51 @@
+---
+from urllib.parse import urlencode
+from app.models import Category, Product
+from views import BuyButton, Layout
+
+product: Product
+category: Category
+related: list[Product]
+---
+
+params = {"category": category.slug}
+category_url = f"/products?{urlencode(params)}"
+
+return <Layout title=#(product.name)>
+  <nav class="breadcrumbs">
+    <a href="/products" preload="mouseover">Каталог</a>
+    <span>/</span>
+    <a href=#(category_url) preload="mouseover">#(category.title)</a>
+  </nav>
+
+  <article class="product">
+    <div class="product-img" style:view-transition-name=#(f"product-{product.id}")>
+      <span class="card-brand">#(product.brand)</span>
+    </div>
+    <div class="product-info">
+      <h1>#(product.name)</h1>
+      <p class="price">#(f"{product.price:,.0f}") ₽</p>
+      <p class="muted">#(f"В наличии: {product.stock} шт." if product.in_stock else "Нет в наличии")</p>
+      <BuyButton #(product) />
+      <dl class="specs">
+        <dt>Бренд</dt><dd>#(product.brand)</dd>
+        <dt>Категория</dt><dd>#(category.title)</dd>
+        <dt>Артикул</dt><dd>#(product.id)</dd>
+      </dl>
+    </div>
+  </article>
+
+  <section class="related">
+    <h2>Ещё в категории «#(category.title)»</h2>
+    <ul>
+      #!python:
+        for p in related:
+          yield <li>
+            <a href=#(f"/products/{p.slug}") preload="mouseover">#(p.name)</a>
+            <span class="muted">#(f"{p.price:,.0f}") ₽</span>
+          </li>
+    </ul>
+  </section>
+
+  <div hidden hx-get=#(f"/fragments/state?ids={product.id}") hx-trigger="load" hx-swap="none"></div>
+</Layout>

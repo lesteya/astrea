@@ -7,7 +7,7 @@ mod render;
 pyo3::create_exception!(astrea._core, CompileError, pyo3::exceptions::PyException);
 pyo3::create_exception!(astrea._core, UnsafeURLError, pyo3::exceptions::PyValueError);
 
-#[pymodule]
+#[pymodule(gil_used = false)]
 fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("CompileError", m.py().get_type::<CompileError>())?;
     m.add("UnsafeURLError", m.py().get_type::<UnsafeURLError>())?;

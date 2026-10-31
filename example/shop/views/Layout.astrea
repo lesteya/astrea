@@ -4,8 +4,8 @@ from app.models import Cart
 from views import CartBadge
 
 title: str
-cart: Cart
 children: Slot
+cart: Cart | None = None
 ---
 
 return <>
@@ -17,10 +17,14 @@ return <>
     <title>#(title) — SneakerShop</title>
     <link rel="stylesheet" href="/static/app.css">
     <script src="/static/htmx.min.js" defer></script>
+    <script src="/static/htmx-ext-preload.min.js" defer></script>
   </head>
-  <body hx-headers=#({"X-CSRF-Token": ctx.csrf_token})>
+  <body hx-boost="true"
+        hx-ext="preload"
+        hx-swap="innerHTML transition:true"
+        hx-headers=#({"X-CSRF-Token": ctx.csrf_token})>
     <header class="site-header">
-      <a href="/products" class="logo">SneakerShop</a>
+      <a href="/products" class="logo" preload="mouseover">SneakerShop</a>
       <CartBadge #(cart) />
     </header>
     <main class="container">#(children)</main>

@@ -1,13 +1,17 @@
 ---
 from app.models import Cart
 
-cart: Cart
+cart: Cart | None = None
 oob: bool = False
 ---
 
 return <a id="cart-badge"
           href="/cart"
           class="cart-link"
+          hx-preserve=#(cart is None)
           hx-swap-oob=#("true" if oob else None)>
-  Корзина: #(cart.total_qty) шт. (#(f"{cart.total_price:,.0f}") ₽)
+  #!python:
+    if cart is None:
+      return "Корзина"
+    return f"Корзина: {cart.total_qty} шт. ({cart.total_price:,.0f} ₽)"
 </a>

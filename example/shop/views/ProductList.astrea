@@ -1,10 +1,9 @@
 ---
 from urllib.parse import urlencode
-from app.models import Cart, Product
+from app.models import Product
 from views import BuyButton
 
 products: list[Product]
-cart: Cart
 category: str = ""
 max_price: int | None = None
 page: int = 1
@@ -13,17 +12,23 @@ has_more: bool = False
 
 for p in products:
   yield <article class="card">
-    <a class="card-img" href=#(f"/products/{p.slug}")>
+    <a class="card-img"
+       href=#(f"/products/{p.slug}")
+       preload="mouseover"
+       style:view-transition-name=#(f"product-{p.id}")>
       <span class="card-brand">#(p.brand)</span>
     </a>
-    <h2><a href=#(f"/products/{p.slug}")>#(p.name)</a></h2>
+    <h2><a href=#(f"/products/{p.slug}") preload="mouseover">#(p.name)</a></h2>
     <p class="price">#(f"{p.price:,.0f}") ₽</p>
-    <BuyButton product=#(p) #(cart) />
+    <BuyButton product=#(p) />
   </article>
 
 # Пустая следующая страница скролла — это не «ничего не найдено»
 if not products and page == 1:
   yield <p class="empty-state">По вашему запросу ничего не найдено.</p>
+
+ids = ",".join(str(item.id) for item in products)
+yield <div hidden hx-get=#(f"/fragments/state?ids={ids}") hx-trigger="load" hx-swap="none"></div>
 
 # Маячок заменяет сам себя следующей порцией ProductList
 if has_more:

@@ -1,16 +1,15 @@
 ---
 from astrea import Slot
-from app.models import Cart, Category
+from app.models import Category
 from views import Layout
 
-cart: Cart
 categories: list[Category]
 listing: Slot
 category: str = ""
 max_price: int | None = None
 ---
 
-return <Layout title="Каталог кроссовок" #(cart)>
+return <Layout title="Каталог кроссовок">
   <h1>Каталог кроссовок</h1>
 
   #! Фильтры заменяют содержимое #grid и обновляют URL в адресной строке

@@ -2,11 +2,12 @@
 from app.models import Cart, Product
 
 product: Product
-cart: Cart
+cart: Cart | None = None
+oob: bool = False
 ---
 
-in_cart = product.id in cart.product_ids
-qty = cart.qty_of(product.id)
+in_cart = cart is not None and product.id in cart.product_ids
+qty = cart.qty_of(product.id) if in_cart else 0
 
 return <button id=#(f"buy-btn-{product.id}")
                class="btn"
@@ -14,6 +15,7 @@ return <button id=#(f"buy-btn-{product.id}")
                hx-post=#(f"/cart/add/{product.id}")
                hx-target="this"
                hx-swap="outerHTML"
+               hx-swap-oob=#("true" if oob else None)
                disabled=#(not product.in_stock)>
   #!python:
     if not product.in_stock:

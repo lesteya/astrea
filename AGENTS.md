@@ -4,8 +4,14 @@ HTML-шаблонизатор для Python с ядром на Rust. Специ�
 
 ## Сборка и тесты
 
+Минимальная версия Python — 3.14 (`requires-python = ">=3.14"`). Free-threaded
+сборки (3.14t) поддерживаются: модуль объявлен `gil_used = false`, импорт не
+включает GIL; общее состояние рантайма — потоковый счётчик вложенности и
+атомарная подсказка размера буфера, данных между рендерами не разделяется.
+Проверка: `tests/test_threads.py` (параллельный рендер и компиляция).
+
 ```bash
-uv venv .venv
+uv venv --python 3.14t .venv   # или обычный 3.14
 uv pip install -p .venv/bin/python maturin pytest jinja2
 .venv/bin/maturin develop --release                   # версионная сборка (по умолчанию; нужна для free-threaded 3.14t)
 .venv/bin/maturin develop --release --features abi3   # переносимый abi3-wheel (не для free-threaded)
@@ -128,3 +134,11 @@ uv pip install -p .venv/bin/python maturin pytest jinja2
 - `if x: return <tag>` (inline return) — ошибка компиляции.
 - `<` внутри Python-выражений: эвристика — тег начинается только если `<` идёт
   после оператора/скобки/ключевого слова, иначе считается сравнением (`a<b`).
+
+## IDE
+
+- `ide/pycharm/` — плагин PyCharm/IntelliJ с подсветкой `.astrea`: рукописный
+  лексер (`AstreaLexer`) со стеком контекстов (теги ↔ Python ↔ `#!python:`/`#!raw:`
+  с произвольной вложенностью). Сборка: `./gradlew buildPlugin` в `ide/pycharm`.
+  Проверка лексера без IntelliJ SDK: `ide/pycharm/harness/run.sh <файл.astrea>`
+  (компилирует против заглушек API, дампит токены).

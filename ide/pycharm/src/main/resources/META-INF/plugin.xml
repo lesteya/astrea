@@ -1,0 +1,28 @@
+<idea-plugin>
+    <id>me.astrea.intellij</id>
+    <name>Astrea Templates</name>
+    <vendor>Ivan</vendor>
+
+    <description><![CDATA[
+        Syntax highlighting for Astrea templates (.astrea):<br/>
+        signature header, embedded Python, tags, attributes, #(...) expressions,
+        #!python: / #!raw: blocks.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.lang</depends>
+    <depends>com.intellij.modules.xml</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <fileType name="Astrea"
+                  implementationClass="me.astrea.intellij.AstreaFileType"
+                  fieldName="INSTANCE"
+                  language="Astrea"
+                  extensions="astrea"/>
+        <lang.parserDefinition language="Astrea"
+                               implementationClass="me.astrea.intellij.AstreaParserDefinition"/>
+        <lang.syntaxHighlighterFactory language="Astrea"
+                                       implementationClass="me.astrea.intellij.AstreaSyntaxHighlighterFactory"/>
+        <colorSettingsPage implementation="me.astrea.intellij.AstreaColorSettingsPage"/>
+    </extensions>
+</idea-plugin>
