@@ -1,0 +1,40 @@
+---
+"""`<head>` tags for search engines and link previews."""
+from astrea.html import script_json
+
+title: str
+description: str | None = None
+canonical: str | None = None
+image: str | None = None
+og_type: str = "website"
+site_name: str | None = None
+locale: str | None = None
+robots: str | None = None
+alternates: dict | None = None
+json_ld: object = None
+---
+
+yield <title>#(title)</title>
+if description:
+  yield <meta name="description" content=#(description)>
+if canonical:
+  yield <link rel="canonical" href=#(canonical)>
+if robots:
+  yield <meta name="robots" content=#(robots)>
+yield <meta property="og:title" content=#(title)>
+yield <meta property="og:type" content=#(og_type)>
+if description:
+  yield <meta property="og:description" content=#(description)>
+if canonical:
+  yield <meta property="og:url" content=#(canonical)>
+if image:
+  yield <meta property="og:image" content=#(image)>
+  yield <meta name="twitter:card" content="summary_large_image">
+if site_name:
+  yield <meta property="og:site_name" content=#(site_name)>
+if locale:
+  yield <meta property="og:locale" content=#(locale)>
+for lang, href in (alternates or {}).items():
+  yield <link rel="alternate" hreflang=#(lang) href=#(href)>
+if json_ld is not None:
+  yield script_json(json_ld, type="application/ld+json")

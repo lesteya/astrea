@@ -1,0 +1,10 @@
+---
+from views import Layout
+
+path: str
+---
+
+return <Layout title="Страница не найдена">
+  <h1>Страница не найдена</h1>
+  <p>Адреса #(path) нет. <a href="/products">Перейти в каталог</a></p>
+</Layout>

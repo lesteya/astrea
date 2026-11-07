@@ -1,0 +1,27 @@
+---
+"""Checkout form: works without JavaScript; with htmx (boost) errors come back as 422."""
+from astrea.contrib import CsrfInput, FormField
+from astrea.i18n import money, plural
+from app.models import Cart
+from views import Layout
+
+form: object
+cart: Cart
+---
+
+return <Layout title="Оформление заказа" #(cart)>
+  <h1>Оформление заказа</h1>
+  <p>#(plural(cart.total_qty, "{n} товар", "{n} товара", "{n} товаров")) на сумму #(money(cart.total_price))</p>
+  <form id="checkout" class="checkout" method="post" action="/checkout">
+    <CsrfInput />
+    #!python:
+      for error in form.non_field_errors:
+        yield <p class="field-error">#(error)</p>
+    <FormField field=#(form["name"]) />
+    <FormField field=#(form["phone"]) input_type="tel" />
+    <FormField field=#(form["email"]) input_type="email" />
+    <FormField field=#(form["address"]) control="textarea" />
+    <FormField field=#(form["comment"]) control="textarea" hint="Необязательно" />
+    <button class="btn btn-primary" type="submit">Подтвердить заказ</button>
+  </form>
+</Layout>

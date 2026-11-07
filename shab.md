@@ -108,7 +108,7 @@
 
 ### 2.3. Платформы и совместимость
 
-- CPython 3.12+, включая free-threaded сборки (3.14t). PyPy в первой версии не поддерживается.
+- CPython 3.14+ (t-строки), включая free-threaded сборки (3.14t). PyPy в первой версии не поддерживается.
 - Колёса: Linux (x86-64, aarch64; glibc и musl), macOS (arm64, x86-64), Windows (x86-64).
 - В Python-коде и выражениях `#(...)` доступен весь синтаксис той версии Python, на которой работает приложение.
 - Поддержка стандартного протокола `__html__()`: объекты с методом `__html__()` выводятся как доверенный HTML без повторного экранирования, а экземпляры компонентов и `Tag` сами реализуют `__html__()`.
@@ -117,7 +117,8 @@
 
 - `astrea check` — компилирует все шаблоны проекта и выводит ошибки; для CI и pre-commit.
 - `astrea stubs` — генерирует `.pyi` для пакетов компонентов ([5.4](#54-заглушки-типов)).
-- Режим разработки: изменённые `.astrea` перекомпилируются без перезапуска процесса.
+- Режим разработки: изменённые `.astrea` перекомпилируются без перезапуска процесса (`astrea.configure(reload=True)`).
+- `astrea preview` — галерея состояний компонентов; `astrea.testing` — DOM с CSS-селекторами, снапшоты, HTMX-клиент.
 - Сообщения об ошибках содержат `файл:строка:столбец` и фрагмент кода ([раздел 6](#6-ошибки-и-диагностика)).
 - TextMate-грамматика для подсветки синтаксиса: VS Code; PyCharm — через TextMate Bundles.
 
@@ -822,12 +823,13 @@ html: str = render_str(BuyButton(product=p, cart=cart), CartBadge(cart=cart, oob
 ### 5.3. Адаптер Starlette и FastAPI
 
 ```python
-from astrea.starlette import render
+from astrea.starlette import Astrea
 
-return render(page, ctx=app_ctx, status_code=200, headers={"Vary": "HX-Request"})
+templates = Astrea(ctx_factory=make_ctx)
+return templates.render(request, page, status_code=200)
 ```
 
-`render(*parts, ctx=None, status_code=200, headers=None)` возвращает `HTMLResponse` с телом в `bytes`. Ядро от веб-фреймворков не зависит.
+`Astrea.render(request, *parts, status_code=200, headers=None)` возвращает `HTMLResponse` с телом в `bytes`, контекстом запроса для всех компонентов, `Vary` для HTMX, `ETag`/`304` и кеш-тегами; `render_async` выполняет рендер в рабочем потоке. Без запроса — `astrea.starlette.render(*parts, ctx=None, status_code=200, headers=None)`. Middleware `CSRFMiddleware`, `CSPMiddleware`, `EarlyHintsMiddleware`, страницы ошибок `exception_handlers(...)` — в `docs/fastapi.md`. Ядро от веб-фреймворков не зависит; другие адаптеры не планируются.
 
 ### 5.4. Заглушки типов
 
@@ -1187,12 +1189,18 @@ def add_to_cart(request: Request, product_id: int):
 - Тип `ctx` задаётся в конфигурации: `ctx-type = "app.ctx:AppCtx"`.
 - Языковой сервер (LSP): диагностика, автодополнение, переход к определению.
 
+### Сделано сверх первой итерации
+
+- точные трейсбеки (строка и столбец `.astrea`, кадры для кода, выполненного Rust, цепочка компонентов в заметке);
+- проверка вызовов компонентов при импорте, взаимная рекурсия компонентов;
+- t-строки в URL-атрибутах (`href=#(t"/search?q={query}")`) и `astrea.url`, `Query`;
+- `current_ctx()`, `use_ctx()`, `@component` для компонентов на Python, `script_json`;
+- `astrea.htmx`, `astrea.i18n` (Babel, экстрактор), `astrea.forms` (Pydantic), `astrea.cache`, `astrea.assets`, `astrea.email`, `astrea.telemetry`, `astrea.contrib`;
+- настройки `astrea.configure` и `[tool.astrea]`, пресеты JS-атрибутов (Datastar, Vue, _hyperscript), правила для `hx-vals`/`hx-headers`/`hx-trigger` и `up-on-*`.
+
 ### Идеи на потом
 
-- **t-строки (Python 3.14+) в URL-атрибутах.** В `href=#(t"/search?q={query}")` движок видит подстановки отдельно и автоматически кодирует каждую по её месту в URL.
 - **Несколько компонентов в одном файле** — вспомогательные функции в теле `.astrea`, возвращающие `Tag`.
-- Экстрактор строк для Babel (i18n).
-- Адаптеры для Django, Flask и Litestar.
 - Форматтер `.astrea`.
 
 ---
@@ -1200,6 +1208,6 @@ def add_to_cart(request: Request, product_id: int):
 ## 9. Открытые вопросы
 
 1. **Имя пакета.** `astrea` на PyPI уже занято (библиотека расчётов по физике плазмы). Вариант: дистрибутив `astrea-html`, модуль `astrea`.
-2. **Минимальная версия Python.** 3.12 даёт шире аудиторию. 3.14 даёт t-строки и официально поддерживаемый free-threading.
+2. **Минимальная версия Python.** Решено: 3.14 (t-строки, официально поддерживаемый free-threading).
 3. **`True` в тексте.** Сейчас это `TypeError`; альтернатива — выводить `"True"`.
 4. **Булевы `data-*`.** Сейчас это флаг, как у обычных атрибутов; альтернатива — `"true"`/`"false"`, как у `aria-*`.

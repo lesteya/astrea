@@ -1,0 +1,41 @@
+---
+"""Breadcrumbs with schema.org `BreadcrumbList` markup.
+
+`items` are `(title, url)` pairs; the last one is the current page (its URL may be None).
+"""
+from astrea.html import script_json
+
+items: list
+base_url: str | None = None
+label: str = "Навигация"
+json_ld: bool = True
+**attrs
+---
+
+crumbs = list(items)
+
+yield <nav class="breadcrumbs" aria-label=#(label) #(**attrs)>
+  <ol>
+    #!python:
+      last = len(crumbs) - 1
+      for i, (title, href) in enumerate(crumbs):
+        if href and i < last:
+          yield <li><a href=#(href)>#(title)</a></li>
+        else:
+          yield <li aria-current="page">#(title)</li>
+  </ol>
+</nav>
+
+if json_ld:
+  def absolute(href):
+    if base_url and href.startswith("/"):
+      return base_url.rstrip("/") + href
+    return href
+  elements = []
+  for i, (title, href) in enumerate(crumbs):
+    element = {"@type": "ListItem", "position": i + 1, "name": title}
+    if href:
+      element["item"] = absolute(href)
+    elements.append(element)
+  data = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": elements}
+  yield script_json(data, type="application/ld+json")

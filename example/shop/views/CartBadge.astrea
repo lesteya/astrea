@@ -1,17 +1,15 @@
 ---
+"""Cart link in the header; the personal version comes out of band (`oob(CartBadge(...))`)."""
+from astrea.i18n import money, plural
 from app.models import Cart
 
 cart: Cart | None = None
-oob: bool = False
 ---
 
-return <a id="cart-badge"
-          href="/cart"
-          class="cart-link"
-          hx-preserve=#(cart is None)
-          hx-swap-oob=#("true" if oob else None)>
+return <a id="cart-badge" href="/cart" class="cart-link" hx-preserve=#(cart is None)>
   #!python:
-    if cart is None:
+    if cart is None or not cart.total_qty:
       return "Корзина"
-    return f"Корзина: {cart.total_qty} шт. ({cart.total_price:,.0f} ₽)"
+    goods = plural(cart.total_qty, "{n} товар", "{n} товара", "{n} товаров")
+    return f"Корзина: {goods} · {money(cart.total_price)}"
 </a>

@@ -1,0 +1,6 @@
+---
+"""Container of `<Toast>` notifications: put it once into the page layout."""
+**attrs
+---
+
+return <div id="toasts" class="toasts" aria-live="polite" #(**attrs)></div>

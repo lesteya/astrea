@@ -4,10 +4,27 @@ build-backend = "maturin"
 
 [project]
 name = "astrea-html"
-version = "0.1.0"
+version = "0.2.0"
 description = "Astrea — strict and fast HTML templating engine for Python"
+readme = "README.md"
 requires-python = ">=3.14"
+
+[project.optional-dependencies]
+fastapi = ["starlette>=0.47", "anyio>=4"]
+forms = ["pydantic>=2.10"]
+i18n = ["babel>=2.16"]
+email = ["css-inline>=0.14"]
+otel = ["opentelemetry-api>=1.30"]
+preview = ["starlette>=0.47", "uvicorn>=0.30"]
+docs = ["mkdocs-material>=9.6"]
+
+[project.scripts]
+astrea = "astrea.cli:main"
+
+[project.entry-points."babel.extractors"]
+astrea = "astrea.i18n:extract_astrea"
 
 [tool.maturin]
 module-name = "astrea._core"
 python-source = "python"
+include = [{ path = "python/astrea/contrib/*.astrea", format = "wheel" }]

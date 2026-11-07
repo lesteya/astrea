@@ -1,0 +1,36 @@
+---
+"""Page links: previous/next and numbers around the current page with gaps.
+
+`url` builds the link of a page number: `lambda n: query.set(page=n).url("/products")`.
+"""
+page: int
+pages: int
+url: object
+window: int = 2
+label: str = "Страницы"
+prev_label: str = "← Назад"
+next_label: str = "Вперёд →"
+**attrs
+---
+
+if pages <= 1:
+  return None
+
+numbers = sorted({1, pages, *range(max(1, page - window), min(pages, page + window) + 1)})
+
+return <nav class="pagination" aria-label=#(label) #(**attrs)>
+  #!python:
+    if page > 1:
+      yield <a class="page-prev" rel="prev" href=#(url(page - 1))>#(prev_label)</a>
+    previous = 0
+    for n in numbers:
+      if n - previous > 1:
+        yield <span class="page-gap">…</span>
+      if n == page:
+        yield <span class="page-current" aria-current="page">#(n)</span>
+      else:
+        yield <a class="page" href=#(url(n))>#(n)</a>
+      previous = n
+    if page < pages:
+      yield <a class="page-next" rel="next" href=#(url(page + 1))>#(next_label)</a>
+</nav>

@@ -1,0 +1,33 @@
+---
+"""Label, control and error message of an `astrea.forms.Field`.
+
+`control`: `input` (with `input_type`), `textarea`, or pass the control as children.
+"""
+from astrea import Slot
+
+field: object
+label: str | None = None
+input_type: str | None = None
+control: str = "input"
+hint: str | None = None
+children: Slot | None = None
+**attrs
+---
+
+text = label or field.label or field.name
+value_attrs = {k: v for k, v in field.attrs.items() if k != "value"}
+
+return <div class="field" class:field-invalid=#(field.invalid)>
+  <label for=#(field.id)>#(text)</label>
+  #!python:
+    if children is not None:
+      return children
+    if control == "textarea":
+      return <textarea #(**value_attrs) #(**attrs)>#(field.value)</textarea>
+    return <input type=#(input_type or field.input_type) #(**field.attrs) #(**attrs)>
+  #!python:
+    if field.error:
+      return <p class="field-error" id=#(field.error_id)>#(field.error)</p>
+    if hint:
+      return <p class="field-hint">#(hint)</p>
+</div>

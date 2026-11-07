@@ -1,0 +1,6 @@
+---
+"""Hidden CSRF field (`ctx.csrf_token`) for forms that work without JavaScript."""
+name: str = "csrf_token"
+---
+
+return <input type="hidden" name=#(name) value=#(getattr(ctx, "csrf_token", None))>

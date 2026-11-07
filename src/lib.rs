@@ -1,7 +1,10 @@
+//! `astrea._core`: the compiler (`.astrea` → Python module source) and the
+//! rendering runtime used by the generated code.
+
 use pyo3::prelude::*;
 
 mod compile;
-mod fastexpr;
+mod config;
 mod render;
 
 pyo3::create_exception!(astrea._core, CompileError, pyo3::exceptions::PyException);
@@ -9,8 +12,10 @@ pyo3::create_exception!(astrea._core, UnsafeURLError, pyo3::exceptions::PyValueE
 
 #[pymodule(gil_used = false)]
 fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
-    m.add("CompileError", m.py().get_type::<CompileError>())?;
-    m.add("UnsafeURLError", m.py().get_type::<UnsafeURLError>())?;
+    config::init_from_env();
+    let py = m.py();
+    m.add("CompileError", py.get_type::<CompileError>())?;
+    m.add("UnsafeURLError", py.get_type::<UnsafeURLError>())?;
     m.add_class::<render::Safe>()?;
     m.add_class::<render::Tag>()?;
     m.add_class::<render::Component>()?;
@@ -33,7 +38,11 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(render::make_body, m)?)?;
     m.add_function(wrap_pyfunction!(render::render_str, m)?)?;
     m.add_function(wrap_pyfunction!(render::render_bytes, m)?)?;
+    m.add_function(wrap_pyfunction!(render::current_ctx, m)?)?;
+    m.add("ctx_var", render::ambient_var(py)?.clone_ref(py))?;
+    m.add_function(wrap_pyfunction!(config::configure, m)?)?;
+    m.add_function(wrap_pyfunction!(config::get_config, m)?)?;
     m.add_function(wrap_pyfunction!(compile::compile_source, m)?)?;
-    m.add("MISSING", render::missing(m.py())?)?;
+    m.add("MISSING", render::missing(py)?)?;
     Ok(())
 }

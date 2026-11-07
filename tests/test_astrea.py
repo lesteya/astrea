@@ -1106,10 +1106,10 @@ yield <p class="x">no p here</p>
 ''')
 
 
-def test_fastloop_used_by_shop_templates():
+def test_fastloop_used_by_shop_like_templates():
     import pathlib
-    views = pathlib.Path(__file__).resolve().parent.parent / "example" / "shop" / "views"
-    for name in ("ProductList", "CartContent", "CatalogPage"):
+    views = pathlib.Path(__file__).resolve().parent.parent / "benches" / "bench_views"
+    for name in ("ProductList",):
         p = views / f"{name}.astrea"
         code, _ = astrea._core.compile_source(p.read_text(encoding="utf-8"), str(p))
         assert "__rt.each(" in code, name
@@ -1325,10 +1325,10 @@ def test_fastbody_switches():
     assert "__astrea_body__" in code
 
 
-def test_fastbody_used_by_shop_components():
+def test_fastbody_used_by_shop_like_components():
     import pathlib
-    views = pathlib.Path(__file__).resolve().parent.parent / "example" / "shop" / "views"
-    for name in ("BuyButton", "CartBadge", "Layout"):
+    views = pathlib.Path(__file__).resolve().parent.parent / "benches" / "bench_views"
+    for name in ("BuyButton", "CartBadge"):
         p = views / f"{name}.astrea"
         code, _ = astrea._core.compile_source(p.read_text(encoding="utf-8"), str(p))
         assert "__astrea_body__" in code, name

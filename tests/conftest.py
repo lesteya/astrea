@@ -1,18 +1,22 @@
+import importlib
 import sys
 
 import pytest
 
-import astrea
-from astrea import _core
-from astrea.loader import ComponentFactory
+import astrea  # noqa: F401  (installs the import hook)
+from astrea import loader
+
+pytest_plugins = ["astrea.testing"]  # the `astrea_snapshot` fixture
 
 
-def make_component(source, name="Test"):
-    """Compile .astrea source text into a ComponentFactory."""
-    code, meta = _core.compile_source(source, f"{name}.astrea")
-    g = {"__rt": _core}
-    exec(compile(code, f"{name}.astrea", "exec"), g)
-    return ComponentFactory(g["__astrea_render__"], meta), g
+def make_component(source, name="Test", **compile_options):
+    """Compile .astrea source text the way the import hook does.
+
+    Returns (factory, module namespace).
+    """
+    g = {}
+    factory = loader.load_source(source, f"{name}.astrea", f"test_{name}", g, **compile_options)
+    return factory, g
 
 
 @pytest.fixture
@@ -32,8 +36,6 @@ def views(tmp_path, monkeypatch):
     pkg = tmp_path / "views"
     pkg.mkdir()
     monkeypatch.syspath_prepend(str(tmp_path))
-    import importlib
-
     importlib.invalidate_caches()
     yield pkg
     sys.modules.pop("views", None)

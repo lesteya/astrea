@@ -1,0 +1,13 @@
+---
+"""A notification appended out of band to the `<Toasts />` container.
+
+Send it with an HTMX response: `templates.render(request, BuyButton(...), Toast(message="Добавлено"))`.
+"""
+message: str
+level: str = "info"
+target: str = "#toasts"
+---
+
+return <div hx-swap-oob=#(f"beforeend:{target}")>
+  <div class=#(f"toast toast-{level}") role=#("alert" if level == "error" else "status")>#(message)</div>
+</div>

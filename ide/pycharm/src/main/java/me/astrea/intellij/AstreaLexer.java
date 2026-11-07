@@ -621,7 +621,7 @@ public class AstreaLexer extends LexerBase {
     }
     private static boolean isWordChar(char c) { return isIdentStart(c) || isDigit(c); }
     private static boolean isStrPrefix(char c) {
-        return c == 'r' || c == 'R' || c == 'b' || c == 'B' || c == 'f' || c == 'F' || c == 'u' || c == 'U';
+        return c == 'r' || c == 'R' || c == 'b' || c == 'B' || c == 'f' || c == 'F' || c == 't' || c == 'T' || c == 'u' || c == 'U';
     }
     private static boolean isTagNameChar(char c) {
         return isWordChar(c) || c == '-' || c == '.' || c == ':';

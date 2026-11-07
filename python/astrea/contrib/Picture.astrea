@@ -1,0 +1,27 @@
+---
+"""Responsive `<img>`: `srcset` from a URL builder, lazy loading, fixed size.
+
+`src` is a URL, or a callable `width -> URL` (an image CDN) used with `widths`.
+"""
+src: object
+alt: str
+widths: list | None = None
+sizes: str | None = None
+width: int | None = None
+height: int | None = None
+loading: str = "lazy"
+fetchpriority: str | None = None
+**attrs
+---
+
+srcset = None
+if callable(src):
+  if widths:
+    srcset = ", ".join(f"{src(w)} {w}w" for w in widths)
+    default = src(widths[-1])
+  else:
+    default = src(width or 800)
+else:
+  default = src
+
+return <img src=#(default) srcset=#(srcset) sizes=#(sizes if srcset else None) alt=#(alt) width=#(width) height=#(height) loading=#(loading) decoding="async" fetchpriority=#(fetchpriority) #(**attrs)>

@@ -1,6 +1,12 @@
-"""In-memory mocks: products, categories, carts."""
+"""In-memory data: products, categories, carts and orders."""
 
+from __future__ import annotations
+
+import datetime as dt
+import itertools
+import threading
 from dataclasses import dataclass, field
+from decimal import Decimal
 
 
 @dataclass(frozen=True, slots=True)
@@ -15,9 +21,10 @@ class Product:
     slug: str
     name: str
     category: str
-    price: int
+    price: Decimal
     stock: int
     brand: str
+    description: str
 
     @property
     def in_stock(self) -> bool:
@@ -28,6 +35,10 @@ class Product:
 class CartItem:
     product: Product
     qty: int
+
+    @property
+    def total(self) -> Decimal:
+        return self.product.price * self.qty
 
 
 @dataclass
@@ -43,8 +54,8 @@ class Cart:
         return sum(i.qty for i in self.items.values())
 
     @property
-    def total_price(self) -> int:
-        return sum(i.qty * i.product.price for i in self.items.values())
+    def total_price(self) -> Decimal:
+        return sum((i.total for i in self.items.values()), Decimal(0))
 
     def qty_of(self, product_id: int) -> int:
         item = self.items.get(product_id)
@@ -68,14 +79,26 @@ class Cart:
             self.remove(product_id)
 
 
+@dataclass(frozen=True, slots=True)
+class Order:
+    id: int
+    items: tuple[CartItem, ...]
+    total: Decimal
+    name: str
+    phone: str
+    email: str
+    address: str
+    comment: str | None
+    created_at: dt.datetime
+
+
 CATEGORIES = [
     Category("run", "Беговые"),
     Category("street", "Уличные"),
     Category("basket", "Баскетбольные"),
     Category("trail", "Трейловые"),
 ]
-
-_BRANDS = ["Nike", "Adidas", "New Balance", "Asics", "Puma", "Salomon"]
+BRANDS = ["Nike", "Adidas", "New Balance", "Asics", "Puma", "Salomon"]
 _NAMES = [
     "Air Zoom", "Ultra Boost", "Fresh Foam", "Gel-Kayano", "Velocity Nitro",
     "Speedcross", "Pegasus", "Solar Glide", "FuelCell Rebel", "Novablast",
@@ -83,23 +106,29 @@ _NAMES = [
     "RS-X", "XT-6", "Blazer Mid", "Campus 00s", "550", "Metaspeed",
 ]
 
+#: sort key → (title, key function, reverse)
+SORTS = {
+    "popular": ("По популярности", lambda p: p.id, False),
+    "price": ("Сначала дешевле", lambda p: p.price, False),
+    "-price": ("Сначала дороже", lambda p: p.price, True),
+}
+
 
 def _gen_products() -> list[Product]:
     out = []
     for i in range(96):
         cat = CATEGORIES[i % len(CATEGORIES)]
-        brand = _BRANDS[i % len(_BRANDS)]
+        brand = BRANDS[i % len(BRANDS)]
         name = f"{brand} {_NAMES[i % len(_NAMES)]}"
-        price = 4_990 + (i * 730) % 18_000
-        stock = 0 if i % 9 == 4 else 1 + (i * 7) % 20
         out.append(Product(
             id=i + 1,
             slug=f"{name.lower().replace(' ', '-')}-{i + 1}",
             name=name,
             category=cat.slug,
-            price=price,
-            stock=stock,
+            price=Decimal(4_990 + (i * 730) % 18_000),
+            stock=0 if i % 9 == 4 else 1 + (i * 7) % 20,
             brand=brand,
+            description=f"{name} — модель категории «{cat.title.lower()}» от {brand}.",
         ))
     return out
 
@@ -114,18 +143,25 @@ PER_PAGE = 12
 
 def find_products(
     category: str = "",
+    brands: tuple[str, ...] = (),
     max_price: int | None = None,
+    sort: str = "popular",
     page: int = 1,
     per_page: int = PER_PAGE,
-) -> tuple[list[Product], bool]:
+) -> tuple[list[Product], int]:
+    """A page of products and the number of pages."""
     items = PRODUCTS
     if category:
         items = [p for p in items if p.category == category]
+    if brands:
+        items = [p for p in items if p.brand in brands]
     if max_price is not None:
         items = [p for p in items if p.price <= max_price]
+    _, key, reverse = SORTS.get(sort, SORTS["popular"])
+    items = sorted(items, key=key, reverse=reverse)
+    pages = max(1, -(-len(items) // per_page))
     start = (page - 1) * per_page
-    chunk = items[start:start + per_page]
-    return chunk, start + per_page < len(items)
+    return items[start:start + per_page], pages
 
 
 def get_product(product_id: int) -> Product | None:
@@ -144,10 +180,32 @@ def related_products(product: Product, limit: int = 4) -> list[Product]:
     return [p for p in PRODUCTS if p.category == product.category and p.id != product.id][:limit]
 
 
-# --- carts, keyed by session cookie ---
+# ---------- carts and orders (keyed by the session cookie) ----------
 
+_lock = threading.Lock()
 _CARTS: dict[str, Cart] = {}
+ORDERS: dict[int, Order] = {}
+_order_ids = itertools.count(1001)
 
 
 def get_cart(sid: str) -> Cart:
-    return _CARTS.setdefault(sid, Cart())
+    with _lock:
+        return _CARTS.setdefault(sid, Cart())
+
+
+def place_order(cart: Cart, *, name: str, phone: str, email: str, address: str, comment: str | None) -> Order:
+    with _lock:
+        order = Order(
+            id=next(_order_ids),
+            items=tuple(CartItem(i.product, i.qty) for i in cart.items.values()),
+            total=cart.total_price,
+            name=name,
+            phone=phone,
+            email=email,
+            address=address,
+            comment=comment,
+            created_at=dt.datetime.now(dt.UTC),
+        )
+        ORDERS[order.id] = order
+        cart.items.clear()
+    return order

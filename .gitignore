@@ -1,0 +1,18 @@
+# build
+/target/
+*.so
+*.pyd
+/dist/
+# python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv*/
+# editors / OS
+.idea/
+.DS_Store
+# snapshots written by tests are kept; local experiments are not
+/tmp/
+
+# docs
+/site/

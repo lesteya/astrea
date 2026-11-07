@@ -1,0 +1,32 @@
+---
+"""Order confirmation e-mail (rendered with astrea.email.render_email)."""
+from astrea.i18n import datetime, money
+from app.models import Order
+
+order: Order
+---
+
+return <html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>#(f"Заказ №{order.id} оформлен")</title>
+  <style>
+    #!raw:
+      body { font-family: Arial, sans-serif; color: #222; }
+      td { padding: 4px 8px; }
+      .total { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <p>Здравствуйте, #(order.name)!</p>
+  <p>Ваш заказ №#(order.id) от #(datetime(order.created_at, "d MMMM y, HH:mm")) принят.</p>
+  <table>
+    #!python:
+      for item in order.items:
+        yield <tr><td>#(item.product.name)</td><td>× #(item.qty)</td><td>#(money(item.total))</td></tr>
+  </table>
+  <p class="total">Итого: #(money(order.total))</p>
+  <p>Доставка: #(order.address)</p>
+  <p><a href=#(t"/orders/{order.id}")>Страница заказа</a></p>
+</body>
+</html>

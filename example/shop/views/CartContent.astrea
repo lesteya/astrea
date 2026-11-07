@@ -1,4 +1,6 @@
 ---
+"""Cart rows with quantity buttons; every action re-renders this block."""
+from astrea.i18n import money
 from app.models import Cart
 
 cart: Cart
@@ -13,30 +15,21 @@ return <div id="cart-content">
     yield <div class="cart-row">
       <div class="cart-row-info">
         <strong>#(p.name)</strong>
-        <span class="muted">#(f"{p.price:,.0f}") ₽ × #(item.qty)</span>
+        <span class="muted">#(money(p.price)) × #(item.qty)</span>
       </div>
       <div class="cart-row-actions">
-        <button class="btn btn-sm"
-                hx-post=#(f"/cart/qty/{p.id}?delta=-1")
-                hx-target="#cart-content"
-                hx-swap="innerHTML">−</button>
+        <button class="btn btn-sm" aria-label="Меньше"
+                hx-post=#(t"/cart/qty/{p.id}?delta=-1") hx-target="#cart-content" hx-swap="outerHTML">−</button>
         <span class="qty">#(item.qty)</span>
-        <button class="btn btn-sm"
-                hx-post=#(f"/cart/qty/{p.id}?delta=1")
-                hx-target="#cart-content"
-                hx-swap="innerHTML">+</button>
-        <button class="btn btn-sm btn-danger"
-                hx-post=#(f"/cart/remove/{p.id}")
-                hx-target="#cart-content"
-                hx-swap="innerHTML">✕</button>
+        <button class="btn btn-sm" aria-label="Больше"
+                hx-post=#(t"/cart/qty/{p.id}?delta=1") hx-target="#cart-content" hx-swap="outerHTML">+</button>
+        <button class="btn btn-sm btn-danger" aria-label="Удалить"
+                hx-post=#(t"/cart/remove/{p.id}") hx-target="#cart-content" hx-swap="outerHTML">✕</button>
       </div>
-      <div class="cart-row-sum">#(f"{item.qty * p.price:,.0f}") ₽</div>
+      <div class="cart-row-sum">#(money(item.total))</div>
     </div>
   yield <div class="cart-total">
-    <strong>Итого: #(f"{cart.total_price:,.0f}") ₽</strong>
-    <button class="btn btn-primary"
-            hx-post="/cart/checkout"
-            hx-target="#cart-content"
-            hx-swap="innerHTML">Оформить заказ</button>
+    <strong>Итого: #(money(cart.total_price))</strong>
+    <a class="btn btn-primary" href="/checkout">Оформить заказ</a>
   </div>
 </div>

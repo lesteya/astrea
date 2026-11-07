@@ -1,55 +1,49 @@
 # SneakerShop — демо-магазин на Astrea
 
-FastAPI + HTMX, данные — моки в памяти (`app/models.py`).
+FastAPI + HTMX, данные — в памяти (`app/models.py`).
 
 ## Запуск
 
 ```bash
 cd example/shop
 ../../.venv/bin/python -m uvicorn app.main:app --port 8877
+../../.venv/bin/astrea preview app.stories:stories    # галерея состояний компонентов
+../../.venv/bin/astrea check views                   # проверка шаблонов (для CI)
 ```
 
 Открыть http://localhost:8877
 
-## Что внутри
+## Что показывает пример
 
-- `views/Layout.astrea` — макет: DOCTYPE, htmx, `hx-headers` с CSRF из `ctx`.
-  Вариант A: первая загрузка — обычная HTML-страница, дальше навигация как в SPA:
-  `hx-boost="true"` на `body` (подмена body без перезагрузки),
-  `preload="mouseover"` на ссылках (расширение htmx-ext-preload),
-  `hx-swap="innerHTML transition:true"` + `view-transition-name` (картинка
-  карточки «перелетает» в hero страницы товара), `hx-preserve` на бейдже корзины.
-- `views/CatalogPage.astrea` — страница каталога с фильтрами
-  (`hx-get`, `hx-target="#grid"`, `hx-push-url`).
-- `views/ProductList.astrea` — карточки + бесконечный скролл
-  (`hx-trigger="revealed"`, маячок заменяет себя следующей порцией).
-- `views/ProductPage.astrea` — страница товара `/products/{slug}`: хлебные
-  крошки, hero с `view-transition-name`, похожие товары.
-- `static/htmx-ext-preload.min.js` — вендоренный htmx-ext-preload 2.1.2.
-  Предзагрузка работает через HTTP-кеш браузера (XHR при наведении, клик
-  обслуживается из кеша), поэтому каталог и страницы товаров отдаются с
-  `Cache-Control: private, max-age=60`.
-- Персональное состояние не попадает в кешируемый HTML: страницы нейтральны
-  (бейдж «Корзина» с `hx-preserve`, кнопки «В корзину»), а маячок
-  `hx-trigger="load"` делает один запрос `/fragments/state`, ответ которого
-  через OOB обновляет бейдж и кнопки «✓ В корзине (N)» товаров из корзины.
-- `views/BuyButton.astrea` — кнопка покупки (`#!python:` ветвление по
-  наличию/корзине, `class:in-cart`, `disabled`).
-- `views/CartBadge.astrea` — счётчик в шапке, обновляется через
-  `hx-swap-oob` одним ответом с кнопкой.
-- `views/CartPage` / `CartContent.astrea` — корзина: изменение количества,
-  удаление, оформление заказа — всё частичными HTMX-рендерами.
+- **Контекст запроса** (`app/ctx.py`, `app/site.py`): `Astrea(ctx_factory=make_ctx)` —
+  наследник `RequestCtx` с CSRF-токеном, CSP-nonce, HTMX-заголовками, query,
+  локалью и адресом сайта; одинаково для страниц и HTMX-фрагментов.
+- **Безопасность**: `CSRFMiddleware` (токен в `hx-headers` на `<body>` и
+  `<CsrfInput />` в форме заказа), `CSPMiddleware` (nonce, настройки htmx под
+  строгий CSP в `Layout.astrea`), SRI для CSS/JS, `script_json` для JSON-LD.
+- **Каталог** (`CatalogPage`, `ProductList`): фильтры по бренду и цене,
+  сортировка, `Query` для ссылок, бесконечный скролл с `<Pagination>` для
+  браузеров без JS, меню категорий в кеше фрагментов, кеш-теги
+  `product:N` в `Cache-Tag`, `ETag`/`304`, `Vary` для HTMX.
+- **Персональное состояние** не попадает в кешируемые страницы: маячок
+  `/fragments/state` возвращает бейдж и кнопки через `oob(...)`.
+- **Корзина**: добавление — кнопка, бейдж out-of-band и уведомление `<Toast>`
+  одним ответом, плюс событие `cart:updated` (`HX-Trigger`).
+- **Деньги и множественное число** (`astrea.i18n`): `12 990 ₽`,
+  «Корзина: 3 товара».
+- **Страница товара**: `<Breadcrumbs>` и schema.org `Product`/`Offer`
+  (JSON-LD), `<SeoHead>` в макете.
+- **Оформление заказа**: форма на Pydantic (`app/forms.py`) с `<FormField>`;
+  ошибки — ответ 422, который htmx вставляет (`responseHandling`); работает и без JS.
+- **Письмо** с подтверждением (`OrderEmail.astrea`, `astrea.email`): абсолютные
+  ссылки, текстовая версия, инлайн CSS; смотреть на `/orders/{id}/email`.
+- **Страницы ошибок** 404/500 — компоненты (`templates.exception_handlers`).
+- **Галерея состояний** (`app/stories.py`) и сквозные тесты — `tests/test_shop.py`.
 
 ## Эндпоинты
 
-- `GET /products?category=&max_price=&page=` — полная страница (обычный заход,
-  `hx-boost`, восстановление истории) или фрагмент списка для фильтров и скролла;
-  `Vary: HX-Request, HX-Boosted, HX-History-Restore-Request`.
-- `GET /products/{slug}` — страница товара.
-- `GET /fragments/state?ids=` — личное состояние (`no-store`): OOB-бейдж и
-  кнопки товаров из корзины; выдаёт cookie `sid`, если её ещё нет.
-- `POST /cart/add/{id}` — кнопка + OOB-бейдж одним ответом.
-- `GET /cart`, `POST /cart/qty/{id}?delta=`, `POST /cart/remove/{id}`,
-  `POST /cart/checkout`.
-
-Корзина хранится в памяти по cookie `sid`.
+- `GET /products?category=&brand=&max_price=&sort=&page=` — страница или фрагмент списка;
+- `GET /products/{slug}` — страница товара;
+- `GET /fragments/state?ids=` — личное состояние (`no-store`), выдаёт cookie `sid`;
+- `POST /cart/add/{id}`, `GET /cart`, `POST /cart/qty/{id}?delta=`, `POST /cart/remove/{id}`;
+- `GET /checkout`, `POST /checkout` — оформление; `GET /orders/{id}`, `GET /orders/{id}/email`.

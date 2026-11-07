@@ -1,0 +1,19 @@
+---
+from astrea.i18n import money
+from app.models import Order
+from views import Layout
+
+order: Order
+---
+
+return <Layout title=#(f"Заказ №{order.id}")>
+  <h1>Спасибо! Заказ №#(order.id) оформлен</h1>
+  <p>#(order.name), мы отправили письмо на #(order.email).</p>
+  <ul class="order-items">
+    #!python:
+      for item in order.items:
+        yield <li>#(item.product.name) × #(item.qty) — #(money(item.total))</li>
+  </ul>
+  <p><strong>Итого: #(money(order.total))</strong></p>
+  <p><a href=#(t"/orders/{order.id}/email")>Письмо с подтверждением</a> · <a href="/products">Продолжить покупки</a></p>
+</Layout>

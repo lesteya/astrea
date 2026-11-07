@@ -6,23 +6,30 @@ HTML-шаблонизатор для Python с ядром на Rust. Специ�
 
 Минимальная версия Python — 3.14 (`requires-python = ">=3.14"`). Free-threaded
 сборки (3.14t) поддерживаются: модуль объявлен `gil_used = false`, импорт не
-включает GIL; общее состояние рантайма — потоковый счётчик вложенности и
-атомарная подсказка размера буфера, данных между рендерами не разделяется.
+включает GIL; общее состояние рантайма — потоковые стеки (вложенность
+компонентов, `ctx` рендера), атомарная подсказка размера буфера и настройки
+(`src/config.rs`: atomic/RwLock); данных между рендерами не разделяется.
 Проверка: `tests/test_threads.py` (параллельный рендер и компиляция).
 
 ```bash
 uv venv --python 3.14t .venv   # или обычный 3.14
-uv pip install -p .venv/bin/python maturin pytest jinja2
+uv pip install -p .venv/bin/python maturin pytest jinja2 fastapi httpx python-multipart babel css-inline opentelemetry-sdk
 .venv/bin/maturin develop --release                   # версионная сборка (по умолчанию; нужна для free-threaded 3.14t)
 .venv/bin/maturin develop --release --features abi3   # переносимый abi3-wheel (не для free-threaded)
 .venv/bin/python -m pytest tests -q
-.venv/bin/python benches/bench_jinja.py               # только release; проверяет совпадение разметки с Jinja2
+.venv/bin/python benches/bench_jinja.py               # только release; свои шаблоны в benches/bench_views, сверка разметки с Jinja2
+.venv/bin/astrea check example/shop/views             # (из example/shop) компиляция и проверка вызовов
 ```
 
 ## Архитектура
 
-- `src/compile.rs` — компилятор `.astrea` → исходник Python-модуля
-  (`_core.compile_source(source, filename) -> (code, meta)`).
+- `src/compile/` — компилятор `.astrea` → исходник Python-модуля
+  (`_core.compile_source(source, filename) -> (code, meta)`): `mod.rs` (вход,
+  кодоген, маркеры позиций), `header.rs`, `region.rs`, `markup.rs`, `scan.rs`,
+  `fastloop.rs` + `fastexpr.rs` (быстрые пути), `positions.rs`.
+  `meta`: `name`, `filename`, `params`, `required`, `attrs`, `docstring`,
+  `signature` (имя, аннотация, дефолт, строка), `imports`, `calls` (вызовы
+  компонентов для проверки при импорте), `spans` (таблица позиций).
   - Разметка разбирается в `Part`: `Lit` (статический HTML), `Expr` (python-выражение),
     `Splat` (`*__astrea_blkN()`). Соседние `Lit` склеиваются; вложенные теги
     раскрываются в родителя без вложенных кортежей. Весь статический HTML —
@@ -50,15 +57,19 @@ uv pip install -p .venv/bin/python maturin pytest jinja2
     блок — `__astrea_blkN()`).
   - Все строковые литералы в сгенерированном коде — через `py_str`
     (валидный Python; `{:?}` Rust для этого не годится).
-- `src/render.rs` — рантайм: `Tag`, `Component`, `Safe`/`raw`, `SelfClose`,
+- `src/render/` — рантайм (`value`, `attributes`, `component`, `fast/{desc,run}`,
+  `ctx`, `debug`, `escape`, `url`): `Tag`, `Component`, `Safe`/`raw`, `SelfClose`,
   `AttrTemplate`, `ComponentFactory`, `render_bytes`/`render_str`. Таблицы вывода
   значений и атрибутов с быстрыми путями по точному типу (`str`, `int`, `float`,
   `bool`, tuple/list); без `extract::<bool>()` и Python-исключений на успешных
   путях. Проверка URL-схем (в т.ч. для не-str значений), JS-атрибуты,
   `render_*` предвыделяют буфер по длине прошлого вывода.
-- `python/astrea/loader.py` — импортер `.astrea` через path_hook +
-  тонкий подкласс `ComponentFactory(_core.ComponentFactory)`, хранящий только
-  метаданные (`__name__`, `__doc__`). Валидация аргументов
+- `python/astrea/loader.py` — импортер `.astrea` через path_hook. Фабрика
+  создаётся до выполнения модуля и публикуется в `sys.modules` (взаимная
+  рекурсия), затем `factory._bind(func)`; код регистрируется в `_debug`
+  (позиции), вызовы компонентов проверяются (`check_calls`) → `CompileError`.
+  Подкласс `ComponentFactory` хранит `__name__`, `__doc__`, `__astrea_meta__`.
+  Режим `reload` — `ReloadingComponent` (перекомпиляция по mtime). Валидация аргументов
   (`class_`→`class`, `_`→`-`, `**attrs`) — в Rust; `mkcomp` вызывает её напрямую,
   обычные Python-callable остаются валидными компонентами.
 ### Быстрые циклы
@@ -92,8 +103,9 @@ uv pip install -p .venv/bin/python maturin pytest jinja2
   выполняет цикл в sync-режиме — после каждого `("y", ...)`/`("ret", ...)` верхнего
   уровня накопленное рендерится в выход, внутри `blk` синхронизация выключена.
 - Грамматика описания (`("v", slot)`, `("a", e, name)`, `("c", ...)`, `("for", ...)`, ...) —
-  в `src/render.rs` (`d_ex`/`d_st`); разбор подмножества и разрешение областей видимости —
-  `src/fastexpr.rs`, анализ циклов — `fl_*` в `src/compile.rs`.
+  в `src/render/fast/desc.rs` (`d_ex`/`d_st`; `val`/`let`/`for`/ветки `if` могут нести
+  позицию `line, col, end`); разбор подмножества — `src/compile/fastexpr.rs` (лексер
+  пропускает маркеры позиций), анализ циклов — `src/compile/fastloop.rs`.
 
 ### Быстрые тела компонентов
 
@@ -127,10 +139,10 @@ uv pip install -p .venv/bin/python maturin pytest jinja2
 
 ## Известные отклонения от спеки (v1)
 
-- Проверка аргументов `.astrea`-компонентов — при вызове, а не при компиляции.
-- Нет `astrea check`, `astrea stubs`, Starlette-адаптера, dev-перекомпиляции,
-  TextMate-грамматики.
-- Позиции ошибок рендера без точного фрейма `.astrea` в трейсбеке.
+- Аргументы компонентов проверяются при импорте шаблона (loader), не в компиляторе.
+- Нет TextMate-грамматики (подсветка — плагин PyCharm).
+- Ошибки значений, отрендеренных после возврата Python-функции компонента
+  (например, `True` в тексте), получают только заметку со стеком компонентов.
 - `if x: return <tag>` (inline return) — ошибка компиляции.
 - `<` внутри Python-выражений: эвристика — тег начинается только если `<` идёт
   после оператора/скобки/ключевого слова, иначе считается сравнением (`a<b`).
@@ -142,3 +154,35 @@ uv pip install -p .venv/bin/python maturin pytest jinja2
   с произвольной вложенностью). Сборка: `./gradlew buildPlugin` в `ide/pycharm`.
   Проверка лексера без IntelliJ SDK: `ide/pycharm/harness/run.sh <файл.astrea>`
   (компилирует против заглушек API, дампит токены).
+
+## Позиции и трейсбеки
+
+Компилятор вставляет в генерируемый код маркеры (нехарактеры U+FDD0/U+FDD1,
+в шаблонах запрещены): `S line:col` — текст, скопированный из исходника,
+`A line:col` — код, представляющий тег, `E` — конец. `positions::extract`
+удаляет их и строит `meta["spans"]`. Рантайм при ошибке вызывает
+`astrea._debug`: `rewrite_traceback` заменяет кадры сгенерированного кода
+кадрами `.astrea` (с локальными переменными), `push_frame` добавляет кадр
+для кода, выполненного Rust, `add_stack_note` — цепочку компонентов.
+
+## Python-пакет (`python/astrea`)
+
+`config` (настройки, пресеты JS-атрибутов, `[tool.astrea]`), `components`
+(`@component`), `html` (`script_json`), `urls` (`url`, `Query`), `htmx`, `web`
+(`RequestCtx`, CSRF/CSP/ETag, `render_response`), `starlette` (единственный
+адаптер — FastAPI/Starlette), `cache`, `assets`, `forms`, `i18n`, `email`,
+`telemetry`, `testing`, `preview`, `cli` (`astrea check|stubs|preview`),
+`contrib/*.astrea`. Документация с примерами — `docs/`, обзор — `README.md`.
+Других адаптеров (Flask, Django, Jinja) не делать.
+
+## Документация
+
+```bash
+.venv/bin/mkdocs serve -a 127.0.0.1:8000   # сайт документации (mkdocs.yml, docs/)
+.venv/bin/mkdocs build --strict            # проверка ссылок
+```
+
+Структура: `docs/index.md` (введение), `docs/tutorial/` (учебник по шагам, для
+новичков, в стиле документации FastAPI), `docs/guide/` (темы: что решает и как
+пользоваться), `docs/spec.md` и `docs/example.md` — симлинки на `shab.md` и
+`example/shop/README.md`. Новые страницы добавлять в `nav` в `mkdocs.yml`.

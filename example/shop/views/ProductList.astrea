@@ -1,13 +1,14 @@
 ---
-from urllib.parse import urlencode
+"""Product cards of a catalog page, a state beacon and the infinite-scroll trigger."""
+from astrea.cache import tag
+from astrea.contrib import Pagination
+from astrea.i18n import money
 from app.models import Product
 from views import BuyButton
 
 products: list[Product]
-category: str = ""
-max_price: int | None = None
 page: int = 1
-has_more: bool = False
+pages: int = 1
 ---
 
 for p in products:
@@ -19,30 +20,26 @@ for p in products:
       <span class="card-brand">#(p.brand)</span>
     </a>
     <h2><a href=#(f"/products/{p.slug}") preload="mouseover">#(p.name)</a></h2>
-    <p class="price">#(f"{p.price:,.0f}") ₽</p>
+    <p class="price">#(money(p.price))</p>
     <BuyButton product=#(p) />
+    #(tag(f"product:{p.id}"))
   </article>
 
-# Пустая следующая страница скролла — это не «ничего не найдено»
+# An empty next page of the scroll is not "nothing found"
 if not products and page == 1:
   yield <p class="empty-state">По вашему запросу ничего не найдено.</p>
 
-ids = ",".join(str(item.id) for item in products)
-yield <div hidden hx-get=#(f"/fragments/state?ids={ids}") hx-trigger="load" hx-swap="none"></div>
+# Personal state (cart badge, "in cart" buttons) is not part of the cached page
+ids = ",".join(str(p.id) for p in products)
+yield <div hidden hx-get=#(t"/fragments/state?ids={ids}") hx-trigger="load" hx-swap="none"></div>
 
-# Маячок заменяет сам себя следующей порцией ProductList
-if has_more:
-  params = {"page": page + 1}
-  if category:
-    params["category"] = category
-  if max_price is not None:
-    params["max_price"] = max_price
-  next_url = f"/products?{urlencode(params)}"
-
+# The trigger replaces itself with the next page; without JS the links work
+if page < pages:
+  query = ctx.query
   yield <div class="scroll-trigger"
-             hx-get=#(next_url)
+             hx-get=#(query.set(page=page + 1).url("/products"))
              hx-trigger="revealed"
              hx-target="this"
              hx-swap="outerHTML">
-    <a href=#(next_url)>Показать ещё</a>
+    <Pagination page=#(page) pages=#(pages) url=#(lambda n: query.set(page=n).url("/products")) />
   </div>

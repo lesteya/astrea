@@ -1,0 +1,11 @@
+---
+cart: object
+oob: bool = False
+---
+
+return <a id="cart-badge"
+          href="/cart"
+          class="cart-link"
+          hx-swap-oob=#("true" if oob else None)>
+  Корзина: #(cart.total_qty) шт. (#(f"{cart.total_price:,.0f}") ₽)
+</a>

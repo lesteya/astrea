@@ -3,7 +3,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use crate::compile::py_str;
+use super::{py_str, SrcPos, MK_CLOSE, MK_OPEN};
 
 const KEYWORDS: &[&str] = &[
     "False", "None", "True", "and", "as", "assert", "async", "await", "break", "class",
@@ -58,13 +58,15 @@ pub enum Ex {
     F(Vec<FP>),
 }
 
+/// Statements; the positions are those of the source expression (`Val`) or
+/// statement (`Let`, `For`, `If` branches), for error frames.
 #[derive(Debug)]
 pub enum FS {
     Lit(String),
-    Val(Ex),
-    Let(String, Ex),
-    For(Vec<String>, Ex, Vec<FS>),
-    If(Vec<(Ex, Vec<FS>)>, Option<Vec<FS>>),
+    Val(Ex, SrcPos),
+    Let(String, Ex, SrcPos),
+    For(Vec<String>, Ex, SrcPos, Vec<FS>),
+    If(Vec<(Ex, SrcPos, Vec<FS>)>, Option<Vec<FS>>),
     Blk(Vec<FS>),
     Ret(Vec<FS>),
     /// one `yield`
@@ -72,7 +74,8 @@ pub enum FS {
 }
 
 pub enum Head {
-    For { targets: Vec<String>, iter: String },
+    /// `iter_off`: byte offset of the iterable in the statement text
+    For { targets: Vec<String>, iter: String, iter_off: usize },
     If(Ex),
     Elif(Ex),
     Else,
@@ -348,6 +351,11 @@ fn lex(s: &str) -> Option<(Vec<Tok>, Vec<(usize, usize)>)> {
     while i < b.len() {
         let c = b[i];
         let start = i;
+        if c == 0xEF && s.is_char_boundary(i) && s[i..].starts_with(MK_OPEN) {
+            // position marker: not part of the code
+            i = s[i..].find(MK_CLOSE).map_or(b.len(), |j| i + j + MK_CLOSE.len_utf8());
+            continue;
+        }
         match c {
             b' ' | b'\t' | b'\n' | b'\r' | 0x0c => i += 1,
             b'\\' if b.get(i + 1) == Some(&b'\n') => i += 2,
@@ -383,7 +391,8 @@ fn lex(s: &str) -> Option<(Vec<Tok>, Vec<(usize, usize)>)> {
                 while i < b.len() && is_ident_byte(b[i]) {
                     i += 1;
                 }
-                if i < b.len() && b[i] >= 0x80 {
+                // a non-ASCII identifier is not in the subset (a marker may follow)
+                if i < b.len() && b[i] >= 0x80 && !s[i..].starts_with(MK_OPEN) {
                     return None;
                 }
                 let word = &s[start..i];
@@ -955,8 +964,10 @@ pub fn classify(text: &str) -> Option<Head> {
             if in_idx + 1 >= last {
                 return None;
             }
-            let iter = text[spans[in_idx].1..spans[last].0].trim().to_string();
-            Some(Head::For { targets, iter })
+            let raw = &text[spans[in_idx].1..spans[last].0];
+            let iter = raw.trim();
+            let iter_off = spans[in_idx].1 + (raw.len() - raw.trim_start().len());
+            Some(Head::For { targets, iter: iter.to_string(), iter_off })
         }
         "if" | "elif" => {
             if !last_is_colon || toks.len() < 3 {
@@ -1021,15 +1032,15 @@ enum Res {
 fn collect_bound(list: &[FS], into: &mut HashSet<String>) {
     for s in list {
         match s {
-            FS::Let(n, _) => {
+            FS::Let(n, _, _) => {
                 into.insert(n.clone());
             }
-            FS::For(ts, _, body) => {
+            FS::For(ts, _, _, body) => {
                 into.extend(ts.iter().cloned());
                 collect_bound(body, into);
             }
             FS::If(branches, els) => {
-                for (_, b) in branches {
+                for (_, _, b) in branches {
                     collect_bound(b, into);
                 }
                 if let Some(b) = els {
@@ -1039,6 +1050,14 @@ fn collect_bound(list: &[FS], into: &mut HashSet<String>) {
             _ => {}
         }
     }
+}
+
+/// Trailing `,line,col,end` of a statement description (empty when unknown).
+fn pos_src(p: &SrcPos) -> String {
+    if p.line == 0 {
+        return String::new();
+    }
+    format!(",{},{},{}", p.line, p.col, p.end)
 }
 
 fn tuple_src(items: &[String]) -> String {
@@ -1179,27 +1198,27 @@ impl R {
     fn stmt(&mut self, s: &FS) -> Option<String> {
         Some(match s {
             FS::Lit(h) => format!("(\"lit\",{})", py_str(h)),
-            FS::Val(e) => format!("(\"val\",{})", self.ex(e)?),
-            FS::Let(n, e) => {
+            FS::Val(e, p) => format!("(\"val\",{}{})", self.ex(e)?, pos_src(p)),
+            FS::Let(n, e, p) => {
                 let rhs = self.ex(e)?;
                 let slot = self.bind_slot(n);
                 self.frames.last_mut().unwrap().names.insert(n.clone(), slot);
-                format!("(\"let\",{slot},{rhs})")
+                format!("(\"let\",{slot},{rhs}{})", pos_src(p))
             }
-            FS::For(targets, iter, body) => {
+            FS::For(targets, iter, p, body) => {
                 let it = self.ex(iter)?;
                 let slots: Vec<usize> = targets.iter().map(|t| self.bind_slot(t)).collect();
                 let names: HashMap<String, usize> =
                     targets.iter().cloned().zip(slots.iter().copied()).collect();
                 let b = self.list(body, Some(names))?;
                 let sl: Vec<String> = slots.iter().map(|s| s.to_string()).collect();
-                format!("(\"for\",{},{it},{b})", tuple_src(&sl))
+                format!("(\"for\",{},{it},{b}{})", tuple_src(&sl), pos_src(p))
             }
             FS::If(branches, els) => {
                 let mut bs = Vec::new();
-                for (c, b) in branches {
+                for (c, p, b) in branches {
                     let c = self.ex(c)?;
-                    bs.push(format!("({c},{})", self.list(b, None)?));
+                    bs.push(format!("({c},{}{})", self.list(b, None)?, pos_src(p)));
                 }
                 let e = match els {
                     Some(b) => self.list(b, None)?,

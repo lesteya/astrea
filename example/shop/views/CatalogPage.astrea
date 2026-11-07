@@ -1,34 +1,45 @@
 ---
+"""Catalog: category menu (cached), filters that update the grid and the URL."""
 from astrea import Slot
-from app.models import Category
-from views import Layout
+from app.models import BRANDS, SORTS, Category
+from app.site import fragments
+from views import CategoryNav, Layout
 
 categories: list[Category]
 listing: Slot
 category: str = ""
-max_price: int | None = None
 ---
 
-return <Layout title="Каталог кроссовок">
-  <h1>Каталог кроссовок</h1>
+q = ctx.query
+sort = q.first("sort") or "popular"
 
-  #! Фильтры заменяют содержимое #grid и обновляют URL в адресной строке
+return <Layout title="Каталог кроссовок" description="Беговые, уличные, баскетбольные и трейловые кроссовки">
+  <h1>Каталог кроссовок</h1>
+  #(fragments.fragment(("nav", category), lambda: CategoryNav(categories=categories, current=category)))
+
+  #! Filters replace the content of #grid and update the address bar
   <form class="filters"
+        action="/products"
         hx-get="/products"
         hx-target="#grid"
         hx-swap="innerHTML"
         hx-trigger="input delay:400ms, change"
         hx-sync="this:replace"
         hx-push-url="true">
-    <select name="category">
-      <option value="" selected=#(category == "")>Все категории</option>
+    <input type="hidden" name="category" value=#(category or None)>
+    <fieldset class="brands">
+      <legend>Бренд</legend>
       #!python:
-        for item in categories:
-          yield <option value=#(item.slug) selected=#(category == item.slug)>
-            #(item.title)
-          </option>
+        for b in BRANDS:
+          yield <label><input type="checkbox" name="brand" value=#(b) checked=#(q.has("brand", b))> #(b)</label>
+    </fieldset>
+    <input type="number" name="max_price" value=#(q.first("max_price")) placeholder="Цена до, ₽" min="0">
+    <select name="sort" aria-label="Сортировка">
+      #!python:
+        for key, (title, _key, _rev) in SORTS.items():
+          yield <option value=#(key) selected=#(key == sort)>#(title)</option>
     </select>
-    <input type="number" name="max_price" value=#(max_price) placeholder="Цена до, ₽" min="0">
+    <noscript><button type="submit">Показать</button></noscript>
   </form>
 
   <div id="grid" class="products-grid">#(listing)</div>

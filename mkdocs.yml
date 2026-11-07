@@ -1,0 +1,66 @@
+site_name: Astrea
+site_description: Строгий и быстрый HTML-шаблонизатор для Python с ядром на Rust
+docs_dir: docs
+nav:
+  - Введение: index.md
+  - Учебник:
+      - Установка: tutorial/01-install.md
+      - Первый компонент: tutorial/02-first-component.md
+      - Вывод данных и экранирование: tutorial/03-values.md
+      - Атрибуты: tutorial/04-attributes.md
+      - Условия и циклы: tutorial/05-logic.md
+      - Компоненты и слоты: tutorial/06-components.md
+      - Веб-приложение на FastAPI: tutorial/07-fastapi.md
+      - Контекст запроса: tutorial/08-context.md
+      - Интерактивность с HTMX: tutorial/09-htmx.md
+  - Руководство:
+      - Безопасность: guide/security.md
+      - Формы: guide/forms.md
+      - Ссылки и параметры: guide/urls.md
+      - Цены, даты, переводы: guide/i18n.md
+      - Кеширование: guide/caching.md
+      - Статика: guide/assets.md
+      - Письма: guide/email.md
+      - Тестирование: guide/testing.md
+      - Компоненты на Python и готовые: guide/components.md
+      - Ошибки и отладка: guide/errors.md
+      - Инструменты и настройки: guide/tooling.md
+  - Справочник:
+      - Язык шаблонов: spec.md
+      - Пример магазина: example.md
+theme:
+  name: material
+  language: ru
+  features:
+    - navigation.sections
+    - navigation.footer
+    - navigation.top
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - search.highlight
+  palette:
+    - scheme: default
+      toggle: {icon: material/weather-night, name: Тёмная тема}
+    - scheme: slate
+      toggle: {icon: material/weather-sunny, name: Светлая тема}
+markdown_extensions:
+  - tables
+  - admonition
+  - attr_list
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds: {case: lower}
+validation:
+  links:
+    anchors: warn

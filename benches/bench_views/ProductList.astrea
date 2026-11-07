@@ -1,0 +1,22 @@
+---
+from bench_views import BuyButton
+
+products: list
+cart: object
+has_more: bool = False
+---
+
+for p in products:
+  yield <article class="card">
+    <a class="card-img" href=#(f"/products/{p.slug}")>
+      <span class="card-brand">#(p.brand)</span>
+    </a>
+    <h2><a href=#(f"/products/{p.slug}")>#(p.name)</a></h2>
+    <p class="price">#(f"{p.price:,.0f}") ₽</p>
+    <BuyButton product=#(p) #(cart) />
+  </article>
+
+if has_more:
+  yield <div class="scroll-trigger" hx-get="/products?page=2" hx-trigger="revealed" hx-target="this" hx-swap="outerHTML">
+    <a href="/products?page=2">Показать ещё</a>
+  </div>

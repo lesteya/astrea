@@ -1,12 +1,31 @@
 ---
+"""Page layout: SEO head, versioned assets with SRI, header with the cart badge, toasts."""
 from astrea import Slot
+from astrea.contrib import SeoHead, Toasts
 from app.models import Cart
+from app.site import assets
 from views import CartBadge
 
 title: str
 children: Slot
+description: str | None = None
+json_ld: object = None
 cart: Cart | None = None
 ---
+
+# htmx: no inline indicator styles (CSP), nonce for its own elements,
+# and swap 422 responses (forms with validation errors)
+htmx_config = {
+  "includeIndicatorStyles": False,
+  "inlineScriptNonce": ctx.csp_nonce,
+  "inlineStyleNonce": ctx.csp_nonce,
+  "responseHandling": [
+    {"code": "204", "swap": False},
+    {"code": "[23]..", "swap": True},
+    {"code": "422", "swap": True},
+    {"code": "[45]..", "swap": False, "error": True},
+  ],
+}
 
 return <>
   <!DOCTYPE html>
@@ -14,20 +33,22 @@ return <>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>#(title) — SneakerShop</title>
-    <link rel="stylesheet" href="/static/app.css">
-    <script src="/static/htmx.min.js" defer></script>
-    <script src="/static/htmx-ext-preload.min.js" defer></script>
+    <meta name="htmx-config" content=#(htmx_config)>
+    <SeoHead title=#(f"{title} — {ctx.site_name}") description=#(description) canonical=#(ctx.absolute(ctx.path)) site_name=#(ctx.site_name) locale="ru_RU" json_ld=#(json_ld) />
+    <link rel="stylesheet" href=#(assets.url("app.css")) integrity=#(assets.integrity("app.css"))>
+    <script src=#(assets.url("htmx.min.js")) integrity=#(assets.integrity("htmx.min.js")) defer></script>
+    <script src=#(assets.url("htmx-ext-preload.min.js")) integrity=#(assets.integrity("htmx-ext-preload.min.js")) defer></script>
   </head>
   <body hx-boost="true"
         hx-ext="preload"
         hx-swap="innerHTML transition:true"
         hx-headers=#({"X-CSRF-Token": ctx.csrf_token})>
     <header class="site-header">
-      <a href="/products" class="logo" preload="mouseover">SneakerShop</a>
+      <a href="/products" class="logo" preload="mouseover">#(ctx.site_name)</a>
       <CartBadge #(cart) />
     </header>
     <main class="container">#(children)</main>
+    <Toasts />
   </body>
   </html>
 </>

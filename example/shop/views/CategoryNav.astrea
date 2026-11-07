@@ -1,0 +1,14 @@
+---
+"""Category menu: the same for every visitor, so the catalog caches it."""
+from app.models import Category
+
+categories: list[Category]
+current: str = ""
+---
+
+return <nav class="categories" aria-label="Категории">
+  <a href="/products" class:active=#(not current)>Все</a>
+  #!python:
+    for c in categories:
+      yield <a href=#(t"/products?category={c.slug}") class:active=#(c.slug == current)>#(c.title)</a>
+</nav>
