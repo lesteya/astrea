@@ -3,7 +3,7 @@ requires = ["maturin>=1.7"]
 build-backend = "maturin"
 
 [project]
-name = "astrea-html"
+name = "astrea-hx"
 version = "0.2.0"
 description = "Astrea — strict and fast HTML templating engine for Python"
 readme = "README.md"

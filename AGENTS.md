@@ -195,7 +195,7 @@ uv pip install -p .venv/bin/python maturin pytest jinja2 fastapi httpx python-mu
 
 ## Публикация
 
-Репозиторий — `github.com/lesteya/astrea`, пакет на PyPI — `astrea-html`
+Репозиторий — `github.com/lesteya/astrea`, пакет на PyPI — `astrea-hx`
 (`import astrea`). `.github/workflows/release.yml`: тег `v*` собирает wheels и
 sdist, прогоняет тесты и публикует через Trusted Publishing (окружение `pypi`);
 ручной запуск только собирает и проверяет. Перед тегом поднять `version` в

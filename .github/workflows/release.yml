@@ -105,7 +105,7 @@ jobs:
       - run: pip install twine && ls -l dist && twine check --strict dist/*
       - name: Tag matches the package version
         if: startsWith(github.ref, 'refs/tags/v')
-        run: test -f "dist/astrea_html-${GITHUB_REF_NAME#v}.tar.gz"
+        run: test -f "dist/astrea_hx-${GITHUB_REF_NAME#v}.tar.gz"
 
   publish:
     if: startsWith(github.ref, 'refs/tags/v')

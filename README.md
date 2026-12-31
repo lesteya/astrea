@@ -50,22 +50,22 @@ return <article class="card" class:sold-out=#(not product.in_stock)>
 Нужен **Python 3.14 или новее**; free-threaded сборка (3.14t) поддерживается.
 
 ```bash
-pip install astrea-html
+pip install astrea-hx
 ```
 
-Пакет называется `astrea-html`, а импортируется как `astrea`: имя `astrea` на
+Пакет называется `astrea-hx`, а импортируется как `astrea`: имя `astrea` на
 PyPI занято другим проектом.
 
 Дополнительные зависимости ставятся по необходимости:
 
 | Команда | Для чего |
 | :--- | :--- |
-| `pip install "astrea-html[fastapi]"` | адаптер `astrea.starlette` (сам FastAPI ставится отдельно) |
-| `pip install "astrea-html[forms]"` | формы на Pydantic |
-| `pip install "astrea-html[i18n]"` | деньги, даты, переводы (Babel) |
-| `pip install "astrea-html[email]"` | инлайн CSS в письмах |
-| `pip install "astrea-html[otel]"` | метрики и трассировка OpenTelemetry |
-| `pip install "astrea-html[preview]"` | галерея компонентов |
+| `pip install "astrea-hx[fastapi]"` | адаптер `astrea.starlette` (сам FastAPI ставится отдельно) |
+| `pip install "astrea-hx[forms]"` | формы на Pydantic |
+| `pip install "astrea-hx[i18n]"` | деньги, даты, переводы (Babel) |
+| `pip install "astrea-hx[email]"` | инлайн CSS в письмах |
+| `pip install "astrea-hx[otel]"` | метрики и трассировка OpenTelemetry |
+| `pip install "astrea-hx[preview]"` | галерея компонентов |
 
 ## Быстрый старт
 
@@ -270,7 +270,7 @@ Button(variant="danger", class_="mt-4", hx_delete="/cart/7", children="Удал�
 страница.
 
 ```bash
-pip install "astrea-html[fastapi]" fastapi uvicorn
+pip install "astrea-hx[fastapi]" fastapi uvicorn
 ```
 
 **`app.py`**
