@@ -1,0 +1,214 @@
+[
+  {
+    "type": "source_file",
+    "named": true,
+    "root": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "attr_eq",
+          "named": true
+        },
+        {
+          "type": "attr_name",
+          "named": true
+        },
+        {
+          "type": "attr_prefix",
+          "named": true
+        },
+        {
+          "type": "attr_string",
+          "named": true
+        },
+        {
+          "type": "bad_character",
+          "named": true
+        },
+        {
+          "type": "block_mark",
+          "named": true
+        },
+        {
+          "type": "entity",
+          "named": true
+        },
+        {
+          "type": "expr_close",
+          "named": true
+        },
+        {
+          "type": "expr_open",
+          "named": true
+        },
+        {
+          "type": "fstr_brace",
+          "named": true
+        },
+        {
+          "type": "header_delim",
+          "named": true
+        },
+        {
+          "type": "html_comment",
+          "named": true
+        },
+        {
+          "type": "html_text",
+          "named": true
+        },
+        {
+          "type": "py_comment",
+          "named": true
+        },
+        {
+          "type": "py_keyword",
+          "named": true
+        },
+        {
+          "type": "py_name",
+          "named": true
+        },
+        {
+          "type": "py_number",
+          "named": true
+        },
+        {
+          "type": "py_op",
+          "named": true
+        },
+        {
+          "type": "py_string",
+          "named": true
+        },
+        {
+          "type": "raw_text",
+          "named": true
+        },
+        {
+          "type": "tag_close",
+          "named": true
+        },
+        {
+          "type": "tag_name",
+          "named": true
+        },
+        {
+          "type": "tag_open",
+          "named": true
+        },
+        {
+          "type": "tpl_comment",
+          "named": true
+        },
+        {
+          "type": "ws",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "attr_eq",
+    "named": true
+  },
+  {
+    "type": "attr_name",
+    "named": true
+  },
+  {
+    "type": "attr_prefix",
+    "named": true
+  },
+  {
+    "type": "attr_string",
+    "named": true
+  },
+  {
+    "type": "bad_character",
+    "named": true
+  },
+  {
+    "type": "block_mark",
+    "named": true
+  },
+  {
+    "type": "entity",
+    "named": true
+  },
+  {
+    "type": "expr_close",
+    "named": true
+  },
+  {
+    "type": "expr_open",
+    "named": true
+  },
+  {
+    "type": "fstr_brace",
+    "named": true
+  },
+  {
+    "type": "header_delim",
+    "named": true
+  },
+  {
+    "type": "html_comment",
+    "named": true
+  },
+  {
+    "type": "html_text",
+    "named": true
+  },
+  {
+    "type": "py_comment",
+    "named": true
+  },
+  {
+    "type": "py_keyword",
+    "named": true
+  },
+  {
+    "type": "py_name",
+    "named": true
+  },
+  {
+    "type": "py_number",
+    "named": true
+  },
+  {
+    "type": "py_op",
+    "named": true
+  },
+  {
+    "type": "py_string",
+    "named": true
+  },
+  {
+    "type": "raw_text",
+    "named": true
+  },
+  {
+    "type": "tag_close",
+    "named": true
+  },
+  {
+    "type": "tag_name",
+    "named": true
+  },
+  {
+    "type": "tag_open",
+    "named": true
+  },
+  {
+    "type": "tpl_comment",
+    "named": true
+  },
+  {
+    "type": "ws",
+    "named": true
+  }
+]

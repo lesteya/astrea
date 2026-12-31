@@ -1,0 +1,226 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/grammar.schema.json",
+  "name": "astrea",
+  "rules": {
+    "source_file": {
+      "type": "REPEAT",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_token"
+      }
+    },
+    "_token": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "ws"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "header_delim"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "py_comment"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "py_string"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "py_number"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "py_keyword"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "py_name"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "py_op"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "fstr_brace"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "tag_open"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "tag_close"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "tag_name"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "attr_eq"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "attr_string"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "attr_prefix"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "attr_name"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "expr_open"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "expr_close"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "block_mark"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "tpl_comment"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "html_comment"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "html_text"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "entity"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "raw_text"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "bad_character"
+        }
+      ]
+    }
+  },
+  "extras": [],
+  "conflicts": [],
+  "precedences": [],
+  "externals": [
+    {
+      "type": "SYMBOL",
+      "name": "ws"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "header_delim"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "py_comment"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "py_string"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "py_number"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "py_keyword"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "py_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "py_op"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "fstr_brace"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "tag_open"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "tag_close"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "tag_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "attr_eq"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "attr_string"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "attr_prefix"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "attr_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "expr_open"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "expr_close"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "block_mark"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "tpl_comment"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "html_comment"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "html_text"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "entity"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "raw_text"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "bad_character"
+    }
+  ],
+  "inline": [],
+  "supertypes": [],
+  "reserved": {}
+}

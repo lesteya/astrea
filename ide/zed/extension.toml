@@ -1,0 +1,14 @@
+id = "astrea"
+name = "Astrea"
+version = "0.1.0"
+schema_version = 1
+authors = ["Astrea contributors"]
+description = "Astrea template language support: syntax highlighting for .astrea files, matching the PyCharm plugin's lexer."
+
+# Local dev install: `grammars/tree-sitter-astrea` is its own git repo, Zed
+# clones it from this file:// URL and compiles the grammar to wasm.
+# Bump `rev` to a new commit in that repo whenever the grammar changes.
+# For publishing, host the grammar on git and point `repository` at it.
+[grammars.astrea]
+repository = "file:///Users/ivan/work/me/astrea/ide/zed/grammars/tree-sitter-astrea"
+rev = "522108b33e40fa3ab74f2575c602b67574c461bc"

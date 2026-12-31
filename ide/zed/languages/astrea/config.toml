@@ -1,0 +1,5 @@
+name = "Astrea"
+grammar = "astrea"
+path_suffixes = ["astrea"]
+line_comments = ["# "]
+tab_size = 4

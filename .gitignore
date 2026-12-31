@@ -16,3 +16,7 @@ __pycache__/
 
 # docs
 /site/
+
+# zed: clone and wasm produced by "install dev extension"
+/ide/zed/grammars/astrea/
+/ide/zed/**/*.wasm

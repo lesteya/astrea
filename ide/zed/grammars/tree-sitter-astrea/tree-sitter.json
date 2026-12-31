@@ -1,0 +1,16 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "metadata": {
+    "name": "tree-sitter-astrea",
+    "version": "0.1.0",
+    "description": "Tree-sitter grammar for the Astrea template language (flat token stream produced by an external scanner port of the PyCharm AstreaLexer).",
+    "license": "MIT"
+  },
+  "grammars": [
+    {
+      "name": "astrea",
+      "scope": "text.astrea",
+      "file-types": ["astrea"]
+    }
+  ]
+}

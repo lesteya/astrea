@@ -154,6 +154,12 @@ uv pip install -p .venv/bin/python maturin pytest jinja2 fastapi httpx python-mu
   с произвольной вложенностью). Сборка: `./gradlew buildPlugin` в `ide/pycharm`.
   Проверка лексера без IntelliJ SDK: `ide/pycharm/harness/run.sh <файл.astrea>`
   (компилирует против заглушек API, дампит токены).
+- `ide/zed/` — расширение Zed с той же подсветкой: tree-sitter грамматика
+  `ide/zed/grammars/tree-sitter-astrea` (`tree-sitter generate`, проверка —
+  `tree-sitter parse <файл.astrea>`). Вся логика — в `src/scanner.c`, порт
+  `AstreaLexer` на external-scanner API (flat token stream; взгляд назад
+  заменён отслеживаемым состоянием prev_nl/line_clean/col). Установка:
+  `zed: install dev extension` → каталог `ide/zed`.
 
 ## Позиции и трейсбеки
 
@@ -186,3 +192,11 @@ uv pip install -p .venv/bin/python maturin pytest jinja2 fastapi httpx python-mu
 новичков, в стиле документации FastAPI), `docs/guide/` (темы: что решает и как
 пользоваться), `docs/spec.md` и `docs/example.md` — симлинки на `shab.md` и
 `example/shop/README.md`. Новые страницы добавлять в `nav` в `mkdocs.yml`.
+
+## Публикация
+
+Репозиторий — `github.com/lesteya/astrea`, пакет на PyPI — `astrea-html`
+(`import astrea`). `.github/workflows/release.yml`: тег `v*` собирает wheels и
+sdist, прогоняет тесты и публикует через Trusted Publishing (окружение `pypi`);
+ручной запуск только собирает и проверяет. Перед тегом поднять `version` в
+`pyproject.toml`. Ссылки в `README.md` — абсолютные: он же страница на PyPI.

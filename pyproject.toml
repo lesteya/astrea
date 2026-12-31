@@ -8,6 +8,27 @@ version = "0.2.0"
 description = "Astrea — strict and fast HTML templating engine for Python"
 readme = "README.md"
 requires-python = ">=3.14"
+authors = [{ name = "lesteya" }]
+keywords = ["html", "templates", "template-engine", "components", "htmx", "fastapi", "rust"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: FastAPI",
+    "Intended Audience :: Developers",
+    "Natural Language :: Russian",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Free Threading",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Rust",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+    "Topic :: Text Processing :: Markup :: HTML",
+]
+
+[project.urls]
+Repository = "https://github.com/lesteya/astrea"
+Documentation = "https://github.com/lesteya/astrea/blob/HEAD/docs/index.md"
+Issues = "https://github.com/lesteya/astrea/issues"
 
 [project.optional-dependencies]
 fastapi = ["starlette>=0.47", "anyio>=4"]
@@ -28,3 +49,4 @@ astrea = "astrea.i18n:extract_astrea"
 module-name = "astrea._core"
 python-source = "python"
 include = [{ path = "python/astrea/contrib/*.astrea", format = "wheel" }]
+exclude = [{ path = "ide/**/*", format = "sdist" }, { path = "AGENTS.md", format = "sdist" }]
