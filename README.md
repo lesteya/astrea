@@ -584,3 +584,7 @@ uv pip install -p .venv/bin/python maturin pytest jinja2 fastapi httpx python-mu
 Документация с учебником лежит в
 [`docs/`](https://github.com/lesteya/astrea/blob/HEAD/docs/index.md). Локальный сайт:
 `uv pip install -p .venv/bin/python mkdocs-material`, затем `.venv/bin/mkdocs serve`.
+
+## Лицензия
+
+[MIT](https://github.com/lesteya/astrea/blob/HEAD/LICENSE)
